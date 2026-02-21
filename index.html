@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>For You 💗</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: pink;
+    overflow-x: hidden;
+    text-align: center;
+    position: relative;
+}
+
+/* Floating hearts */
+.heart {
+    position: absolute;
+    font-size: 16px;
+    color: #ff69b4;
+    opacity: 0.8;
+    pointer-events: none;
+    animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 0.8; }
+    100% { transform: translateY(-100vh) scale(1.2); opacity: 0; }
+}
+
+/* SIDE GIFS */
+.sideGif {
+    position: fixed;
+    bottom: 0;
+    width: 200px;
+    pointer-events: none;
+    z-index: 0;
+}
+#leftGif { left: 0; }
+#rightGif { right: 0; }
+
+/* MAIN BOX */
+.box {
+    width: 90%;
+    max-width: 600px;
+    margin: 80px auto;
+    background: rgba(255,255,255,0.95);
+    padding: 25px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 25px hotpink;
+    position: relative;
+    z-index: 2;
+}
+
+/* BUTTONS */
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    background: #ff69b4;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 5px;
+    transition: 0.3s;
+}
+button:hover { background: #ff1493; transform: scale(1.05); }
+
+/* Tulips */
+.tulip-wrapper {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 40px;
+    align-items: flex-end;
+    z-index: 1;
+}
+.tulip {
+    position: relative;
+    width: 15px;
+    height: 0;
+    background: green;
+    transition: height 2s ease;
+}
+.tulip::before, .tulip::after {
+    content: "";
+    position: absolute;
+    width: 25px;
+    height: 12px;
+    background: green;
+    border-radius: 50%;
+}
+.tulip::before { left: -20px; bottom: 40px; transform: rotate(-40deg); }
+.tulip::after { right: -20px; bottom: 60px; transform: rotate(40deg); }
+
+.flower {
+    position: absolute;
+    top: -40px;
+    left: -15px;
+    width: 45px;
+    height: 45px;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
+.flower::before, .flower::after {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 32px;
+    background: hotpink;
+    border-radius: 50% 50% 0 0;
+}
+.flower::before { left: 0; transform: rotate(-20deg); }
+.flower::after { right: 0; transform: rotate(20deg); }
+.centerPetal {
+    position: absolute;
+    left: 10px;
+    width: 22px;
+    height: 38px;
+    background: #ff1493;
+    border-radius: 50% 50% 0 0;
+}
+.showFlower { opacity: 1; }
+
+.section { display: none; margin-top: 20px; }
+
+/* Gallery images */
+.gallery img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 15px;
+    margin: 8px;
+    box-shadow: 0 0 10px hotpink;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.gallery img:hover { transform: scale(1.05); }
+
+/* Music Image Fix */
+.music-image-container {
+    width: 100%;
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+}
+#music img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 15px;
+}
+
+/* ZOOM OVERLAY ARROWS */
+.nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.4);
+    color: white;
+    font-size: 50px;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 10px;
+    user-select: none;
+    z-index: 10000; /* Ensure arrows stay on top */
+    transition: 0.3s;
+}
+.nav-btn:hover { background: rgba(255, 20, 147, 0.9); }
+#prevBtn { left: 10px; }
+#nextBtn { right: 10px; }
+
+#firstGif {
+    width: 200px;
+    margin: 10px auto;
+    display: none;
+    border-radius: 15px;
+}
+</style>
+</head>
+<body>
+
+<div id="heartContainer"></div>
+
+<img id="leftGif" class="sideGif" src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYzFkOTYxMHBzcXhjbDd3cjR2bDZ0MnJkMnh4cG54MHByeXR4dXQ3ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MAl6ITVxHFqdmotPxH/giphy.gif">
+<img id="rightGif" class="sideGif" src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExZG42OGM1d3lhaXkwOW0zcWFiendhcXFmMnR1eGx3bWRyaWVnOXlkayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ycEx6eexqz4p7ZVrde/giphy.gif">
+
+<div class="tulip-wrapper" id="tulipWrapper"></div>
+
+<div class="box" id="loginPage">
+    <h1>Enter Your Name 💗</h1>
+    <input type="text" id="nameInput" placeholder="Enter your name" style="padding: 8px; border-radius: 10px; border: 1px solid pink;">
+    <br><br>
+    <button onclick="login()">Login</button>
+    <p id="error" style="color:red;"></p>
+</div>
+
+<div class="box" id="welcomePage" style="display:none;">
+    <h1>Welcome my Princess 💗</h1>
+    <img id="firstGif" src="firstpage.gif">
+    <br>
+    <button onclick="goDashboard()">Enter</button>
+</div>
+
+<div class="box" id="dashboard" style="display:none;">
+    <h1>For My Princess 💌</h1>
+    <button onclick="showSection('letter')">💌 Love Letter</button>
+    <button onclick="showSection('music')">🎵 Music</button>
+    <button onclick="showSection('gallery')">📸 Gallery</button>
+
+    <div class="section" id="letter">
+        <p>
+        One month officially, two years together… and I still catch myself smiling every time I think of you, my princess. 💖 I know your days are full, that life keeps you busy, yet even from afar, I quietly wait for you cherishing every moment we share, no matter how small. Every laugh, every little gesture, every glance… they stay with me, making life brighter just by having you in it. I may not say it all the time, but I miss you deeply, care for you endlessly, and love you quietly yet completely. 💗 Thank you for being you, for letting me be part of your world, and for making my heart feel right at home in yours.
+        </p>
+    </div>
+
+    <div class="section" id="music">
+        <p style="font-weight:bold; color:#ff1493;">This Song Reminds Me Of You! 💗</p>
+        <div class="music-image-container">
+            <img src="us 4.jpg" alt="Our photo">
+        </div>
+    </div>
+
+    <div class="section gallery" id="gallery">
+        <img src="us 1.jpg" class="gal-img" alt="us 1">
+        <img src="us 2.jpg" class="gal-img" alt="us 2">
+        <img src="us 3.jpg" class="gal-img" alt="us 3">
+    </div>
+
+    <audio id="firstSong" loop><source src="love.mp3" type="audio/mpeg"></audio>
+    <audio id="musicSong" loop><source src="music.mp3" type="audio/mpeg"></audio>
+    <audio id="galleryMusic" loop><source src="last.mp3" type="audio/mpeg"></audio>
+</div>
+
+<script>
+const galleryImages = ["us 1.jpg", "us 2.jpg", "us 3.jpg"];
+let currentIndex = 0;
+
+function createHearts() {
+    const container = document.getElementById("heartContainer");
+    for(let i=0;i<12;i++){
+        const heart = document.createElement("div");
+        heart.className="heart";
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.bottom="-20px";
+        heart.style.fontSize=(12+Math.random()*16)+"px";
+        heart.style.animationDuration=(4+Math.random()*3)+"s";
+        heart.innerText="💗";
+        container.appendChild(heart);
+    }
+}
+createHearts();
+
+function login(){
+    var input = document.getElementById("nameInput");
+    var name = input.value.trim().toLowerCase();
+    if(name === "nadia" || name === "надя"){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("welcomePage").style.display="block";
+        document.getElementById("firstGif").style.display = "block";
+        document.getElementById("firstSong").play();
+        growTulips();
+    } else {
+        document.getElementById("error").innerText="Only my Princess can enter 💗";
+    }
+}
+
+function growTulips(){
+    const wrapper = document.getElementById("tulipWrapper");
+    wrapper.innerHTML="";
+    for(let i=0;i<6;i++){
+        const tulip = document.createElement("div");
+        tulip.classList.add("tulip");
+        const flower = document.createElement("div");
+        flower.classList.add("flower");
+        const center = document.createElement("div");
+        center.classList.add("centerPetal");
+        flower.appendChild(center);
+        tulip.appendChild(flower);
+        wrapper.appendChild(tulip);
+        setTimeout(()=>{
+            tulip.style.height="180px";
+            flower.classList.add("showFlower");
+        }, 300*i);
+    }
+}
+
+function goDashboard(){
+    document.getElementById("welcomePage").style.display="none";
+    document.getElementById("dashboard").style.display="block";
+}
+
+function showSection(id){
+    var sections=document.getElementsByClassName("section");
+    for(var i=0;i<sections.length;i++){ sections[i].style.display="none"; }
+    
+    document.getElementById("firstSong").pause();
+    document.getElementById("musicSong").pause();
+    document.getElementById("galleryMusic").pause();
+
+    if(id==="letter") document.getElementById("firstSong").play();
+    if(id==="music") document.getElementById("musicSong").play();
+    if(id==="gallery") document.getElementById("galleryMusic").play();
+
+    document.getElementById(id).style.display="block";
+}
+
+// ZOOM LOGIC - FIXED FOR ARROWS
+document.querySelectorAll(".gal-img").forEach((img, index) => {
+    img.addEventListener("click", function() {
+        currentIndex = index;
+        openZoom(this.src);
+    });
+});
+
+function openZoom(src) {
+    // Create overlay
+    const overlay = document.createElement("div");
+    overlay.id = "zoomOverlay";
+    overlay.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); display:flex; align-items:center; justify-content:center; z-index:9999;";
+
+    // Create Main Image
+    const zoomed = document.createElement("img");
+    zoomed.id = "zoomedImg";
+    zoomed.src = src;
+    zoomed.style.cssText = "max-width:85%; max-height:85%; border-radius:15px; border:3px solid white; pointer-events: none;"; // Disable image click
+
+    // Close on background click ONLY (not on arrows)
+    overlay.onclick = (e) => { 
+        if(e.target.id === "zoomOverlay") overlay.remove(); 
+    };
+
+    // Left Arrow
+    const prevBtn = document.createElement("button");
+    prevBtn.innerHTML = "&#10094;";
+    prevBtn.className = "nav-btn";
+    prevBtn.id = "prevBtn";
+    prevBtn.onclick = (e) => { 
+        e.stopPropagation(); // Prevents overlay from closing
+        changeImg(-1); 
+    };
+
+    // Right Arrow
+    const nextBtn = document.createElement("button");
+    nextBtn.innerHTML = "&#10095;";
+    nextBtn.className = "nav-btn";
+    nextBtn.id = "nextBtn";
+    nextBtn.onclick = (e) => { 
+        e.stopPropagation(); // Prevents overlay from closing
+        changeImg(1); 
+    };
+
+    overlay.appendChild(prevBtn);
+    overlay.appendChild(zoomed);
+    overlay.appendChild(nextBtn);
+    document.body.appendChild(overlay);
+}
+
+function changeImg(step) {
+    currentIndex += step;
+    // Loop around
+    if (currentIndex < 0) currentIndex = galleryImages.length - 1;
+    if (currentIndex >= galleryImages.length) currentIndex = 0;
+    
+    const zoomedImg = document.getElementById("zoomedImg");
+    if(zoomedImg) {
+        zoomedImg.src = galleryImages[currentIndex];
+    }
+}
+</script>
+</body>
+</html>
